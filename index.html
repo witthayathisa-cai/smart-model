@@ -910,7 +910,7 @@
             <span>โรงเรียนเทศบาลวัดกำแพง (อุดมพิทยากร)</span>
         </p>
         <h2 class="section-label">เลือกเส้นทางการเรียนรู้ของเรา</h2>
-        <p class="note learning-hint" id="status">S --> M --> A --> R --> T</p> 
+        <p class="note learning-hint" id="status">S --> M --> A --> R --> T</p>
     </div>
     <nav class="steps" aria-label="ขั้นตอน SMART"></nav>
     <section id="activity" class="panel hidden" aria-live="polite"></section>
@@ -1215,5 +1215,38 @@
     <audio id="instruction-audio" preload="metadata">
         <source src="sounds/intro1sound1.mp3" type="audio/mpeg">
     </audio>
+    <style>
+        #home .section-label,
+        #home #status,
+        main .smart-controls,
+        main .smart-caption,
+        main nav.steps {
+            display: none !important;
+        }
+
+        .lesson-card-frame {
+            display: block;
+            width: min(100%, 1120px);
+            height: 75vh;
+            min-height: 380px;
+            margin: 20px auto 32px;
+            border: 0;
+            border-radius: 20px;
+            background: #fbf8ef;
+        }
+    </style>
+
+    <script>
+        (() => {
+            const creator = document.querySelector('#home .creator-info');
+            if (!creator || document.querySelector('.lesson-card-frame')) return;
+
+            const frame = document.createElement('iframe');
+            frame.className = 'lesson-card-frame';
+            frame.title = 'เลือกบทเรียนคำคล้องจองและแบบทดสอบ';
+            frame.src = './SMART-Lesson-Cards.html';
+            creator.after(frame);
+        })();
+    </script>
 
 </html>
