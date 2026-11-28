@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เสียงไหนใช่ คำไหนคล้อง</title>
+<style>
+:root{font-family:system-ui,Tahoma,sans-serif;color:#17364a;background:#e9f6f4}
+*{box-sizing:border-box}
+body{margin:0;padding:clamp(16px,5vw,52px)}
+main{max-width:760px;margin:auto;background:white;border-radius:28px;overflow:hidden;box-shadow:0 16px 50px #17475018}
+header{background:#075b61;color:white;padding:clamp(22px,5vw,44px)}
+header p,h1{margin:0}
+h1{font-size:clamp(26px,5vw,45px);margin-top:7px}
+section{padding:clamp(20px,5vw,40px)}
+h2{margin:18px 0 8px}
+p{line-height:1.6}
+progress{width:100%;height:13px;accent-color:#087b76}
+button{cursor:pointer;font:inherit;font-weight:700;border-radius:12px;border:0;padding:12px 17px;min-height:48px;background:#e3f4f1;color:#104e50}
+button:focus-visible{outline:3px solid #a0450d;outline-offset:3px}
+.primary{background:#086c67;color:white}
+.option{display:flex;gap:10px;margin:10px 0}
+.option button:last-child{flex:1;text-align:left;background:#f0f5fa;color:#17364a}
+.option button:disabled{cursor:default}
+.option button.correct{background:#cbefda;color:#174e33}
+#feedback{min-height:1.6em;font-weight:700}
+#status{color:#70400d}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><p>ภาษาไทย ป.3 · ขั้น M เชื่อมโยงคำและความหมาย</p><h1>เสียงไหนใช่ คำไหนคล้อง</h1></header>
+<section id="game">
+<div id="position"></div>
+<progress id="progress" max="5" value="1" aria-label="ความคืบหน้า"></progress>
+<h2>คำไหนคล้องจองกับคำที่ได้ยิน?</h2>
+<p>ฟังคำโจทย์ แล้วกดฟังตัวเลือกแต่ละข้อก่อนเลือกคำตอบ</p>
+<button id="prompt" class="primary">🔊 ฟังคำโจทย์</button>
+<div id="options"></div>
+<p id="status" role="status"></p>
+<button id="reveal" hidden>แสดงคำสำหรับให้ครูอ่าน</button>
+<p id="feedback" aria-live="polite"></p>
+<button id="pair" hidden>🔊 ฟังคู่คำอีกครั้ง</button>
+<button id="next" class="primary" hidden>ข้อถัดไป →</button>
+</section>
+<section id="result" hidden>
+<h2 id="resultTitle" tabindex="-1">เล่นครบทั้ง 5 ข้อแล้ว!</h2>
+<p id="score"></p>
+<p>ลองคิดคำที่คล้องจองกับ “ดาว” เพิ่มอีกหนึ่งคำ แล้วพูดให้เพื่อนฟัง</p>
+<button id="restart" class="primary">เล่นอีกครั้ง</button>
+</section>
+</main>
+<script>
+const questions = [
+  { word: 'ดาว', answer: 'ขาว', choices: ['เดือน', 'ขาว', 'ดำ'], rhyme: 'เสียง อาว' },
+  { word: 'นก', answer: 'ตก', choices: ['ตก', 'บิน', 'นอน'], rhyme: 'เสียงสระโอะและตัวสะกดแม่กก' },
+  { word: 'ปลา', answer: 'หา', choices: ['ปู', 'น้ำ', 'หา'], rhyme: 'เสียงสระอา' },
+  { word: 'ชาม', answer: 'งาม', choices: ['งาม', 'จาน', 'ช้าง'], rhyme: 'เสียง อาม' },
+  { word: 'ฝน', answer: 'คน', choices: ['ฟ้า', 'คน', 'ลม'], rhyme: 'เสียงสระโอะและตัวสะกดแม่กน' }
+];
+const byId = id => document.getElementById(id);
+const synth = window.speechSynthesis;
+const thaiVoice = () => synth?.getVoices().find(voice => /^th(?:[-_]|$)/i.test(voice.lang));
+let index = 0;
+let firstTryScore = 0;
+let tried = false;
+let solved = false;
+let showingWords = false;
+
+function showAudioFallback() {
+  byId('status').textContent = 'อุปกรณ์ยังเล่นเสียงภาษาไทยไม่ได้ คุณครูสามารถเปิดคำแล้วอ่านให้นักเรียนฟังได้';
+  byId('reveal').hidden = showingWords;
+}
+
+function speak(words) {
+  const voice = thaiVoice();
+  if (!voice) {
+    showAudioFallback();
+    return;
+  }
+  synth.cancel();
+  const utterance = new SpeechSynthesisUtterance(words);
+  utterance.voice = voice;
+  utterance.lang = 'th-TH';
+  utterance.rate = 0.82;
+  utterance.onerror = event => {
+    if (!['canceled', 'interrupted'].includes(event.error)) showAudioFallback();
+  };
+  synth.speak(utterance);
+}
+
+function renderQuestion() {
+  const question = questions[index];
+  byId('position').textContent = 'ข้อ ' + (index + 1) + ' จาก ' + questions.length;
+  byId('progress').value = index + 1;
+  byId('prompt').textContent = showingWords ? '🔊 ฟังคำโจทย์ · ' + question.word : '🔊 ฟังคำโจทย์';
+  byId('options').replaceChildren();
+  question.choices.forEach((choice, choiceIndex) => {
+    const row = document.createElement('div');
+    row.className = 'option';
+    const listen = document.createElement('button');
+    listen.textContent = '🔊 ฟัง ' + (choiceIndex + 1);
+    listen.onclick = () => speak(choice);
+    const select = document.createElement('button');
+    select.textContent = 'เลือกข้อ ' + (choiceIndex + 1) + (showingWords ? ' · ' + choice : '');
+    select.onclick = () => checkAnswer(choice, select);
+    row.append(listen, select);
+    byId('options').append(row);
+  });
+}
+
+function resetQuestion() {
+  tried = false;
+  solved = false;
+  byId('feedback').textContent = '';
+  byId('pair').hidden = true;
+  byId('next').hidden = true;
+  byId('next').textContent = index === questions.length - 1 ? 'ดูผลการเล่น →' : 'ข้อถัดไป →';
+  renderQuestion();
+}
+
+function checkAnswer(choice, button) {
+  if (solved) return;
+  const question = questions[index];
+  if (choice !== question.answer) {
+    tried = true;
+    byId('feedback').textContent = 'ลองฟังคำโจทย์ซ้ำ แล้วสังเกตเสียงท้ายคำก่อนเลือกอีกครั้ง';
+    return;
+  }
+  solved = true;
+  if (!tried) firstTryScore++;
+  byId('options').querySelectorAll('.option button:last-child').forEach(option => {
+    option.disabled = true;
+  });
+  button.classList.add('correct');
+  byId('feedback').textContent = 'ถูกต้อง! ' + question.word + ' – ' + question.answer + ' คล้องจองกันที่' + question.rhyme;
+  byId('pair').hidden = false;
+  byId('next').hidden = false;
+  byId('pair').focus();
+  speak(question.word + ' … ' + question.answer);
+}
+
+byId('prompt').onclick = () => speak(questions[index].word);
+byId('pair').onclick = () => speak(questions[index].word + ' … ' + questions[index].answer);
+byId('reveal').onclick = () => {
+  showingWords = true;
+  byId('reveal').hidden = true;
+  if (solved) {
+    byId('next').focus();
+    return;
+  }
+  renderQuestion();
+  byId('prompt').focus();
+};
+byId('next').onclick = () => {
+  synth?.cancel();
+  index++;
+  if (index < questions.length) {
+    resetQuestion();
+    byId('prompt').focus();
+    return;
+  }
+  byId('game').hidden = true;
+  byId('result').hidden = false;
+  byId('score').textContent = 'ตอบถูกตั้งแต่ครั้งแรก ' + firstTryScore + ' จาก ' + questions.length + ' ข้อ';
+  byId('resultTitle').focus();
+};
+byId('restart').onclick = () => {
+  index = 0;
+  firstTryScore = 0;
+  byId('result').hidden = true;
+  byId('game').hidden = false;
+  resetQuestion();
+  byId('prompt').focus();
+};
+resetQuestion();
+</script>
+<style>
+  #sound-discovery .verse {
+    margin: 16px 0;
+    padding: 16px 20px;
+    background: #e9f6f4;
+    border-radius: 14px;
+    font-size: clamp(20px, 4vw, 30px);
+    line-height: 1.7;
+  }
+
+  #sound-discovery .verse strong {
+    color: #075b61;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  #sound-discovery .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 14px 0;
+  }
+</style>
+
+<script>
+(() => {
+  const verses = [
+    ['มองขึ้นฟ้า เห็นดวง', 'ดาว', 'ลอยเด่นคู่เมฆสี', 'ขาว'],
+    ['พายเรือไป มองหา', 'ปลา', 'พอถึงท่า ยิ้มให้คุณ', 'ตา'],
+    ['เดินเล่นใต้ต้นไม้', 'ใหญ่', 'สูดอากาศสดชื่นถึงหัว', 'ใจ'],
+    ['ฉันยืนมองดอกไม้ริม', 'ทาง', 'เห็นผีเสื้อบินมากาง', 'ปีก']
+  ];
+
+  verses[3] = [
+    'น้องนั่งมองสาย', 'ฝน',
+    'แล้วนับร่มสีสวยทีละ', 'คัน'
+  ];
+
+  verses[3] = [
+    'น้องนั่งมองสาย', 'ฝน',
+    'เห็นร่มหลากสี มีคนละ', 'คัน'
+  ];
+
+  const sets = [
+    ...verses.slice(0, 3),
+    ['เมฆดำลอยมา พาเสียง', 'ฝน', 'บนทางเดิน ทุก', 'คน'],
+    ['ออกไปวิ่งเล่นยาม', 'เช้า', 'วิ่งช้า ๆ ทีละ', 'ก้าว'],
+    ['ต้นไม้สูง มีร่ม', 'เงา', 'เพื่อนมานั่งเล่นกับ', 'เรา'],
+    ['แม่ตักข้าวใส่', 'จาน', 'น้องขอชิมขนม', 'หวาน'],
+    ['เด็ก ๆ วิ่งเล่นกลาง', 'ลาน', 'พอเหนื่อยก็นั่งฟังนิ', 'ทาน'],
+    ['น้องเห็นแมวขนสี', 'ดำ', 'นอนขดตัวอยู่ใต้โอ่ง', 'น้ำ'],
+    ['ฟังเสียงนกบนกิ่ง', 'ไม้', 'ชวนเพื่อนมาฟังใกล้ ๆ กัน', 'ไหม']
+  ];
+
+  sets[3] = [
+    'น้องยืนมองสาย', 'ฝน',
+    'เห็นเพื่อนกางร่มกันหลาย', 'คน'
+  ];
+
+  sets[4] = [
+    'ออกไปเดินเล่นยาม', 'เช้า',
+    'แม่เดินข้าง ๆ คอยดูแล', 'เรา'
+  ];
+
+  const game = document.getElementById('game');
+  game.hidden = true;
+
+  const step = document.createElement('section');
+  step.id = 'sound-discovery';
+  step.innerHTML = `
+    <p>ขั้น S · ค้นพบเสียงสัมผัส</p>
+    <div id="s-count"></div>
+    <progress id="s-progress" max="10" value="1"
+      aria-label="ลำดับชุดฟังเสียง"></progress>
+
+    <h2 id="s-heading" tabindex="-1">ฟังเพลงเพลิน ชวนค้นเสียง</h2>
+    <p>ฟังให้ดี คำท้ายสองบรรทัดคล้องจองกันอย่างไร?
+      ลองพูดคำคู่นั้นให้เพื่อนฟังก่อนเปิดเฉลย</p>
+
+    <div class="actions">
+      <button id="s-listen" class="primary">🔊 ฟังท่อนสั้น</button>
+      <button id="s-show" aria-expanded="false"
+        aria-controls="s-verse">เปิดเฉลย</button>
+    </div>
+
+    <p id="s-status" role="status"></p>
+    <div id="s-verse" class="verse" aria-live="polite" hidden></div>
+
+    <details id="s-teacher">
+      <summary>บทอ่านสำหรับครู</summary>
+      <p id="s-teacher-text"></p>
+    </details>
+
+    <div class="actions">
+      <button id="s-back">← ชุดก่อนหน้า</button>
+      <button id="s-next" class="primary">ชุดถัดไป →</button>
+    </div>
+  `;
+  game.before(step);
+
+  const get = id => document.getElementById(id);
+  const speech = window.speechSynthesis;
+  const solution = get('s-verse');
+  const teacher = get('s-teacher');
+  const status = get('s-status');
+  const next = get('s-next');
+  let current = 0;
+  let playback = 0;
+
+  function stopAudio() {
+    playback += 1;
+    speech?.cancel();
+  }
+
+  function render() {
+    const [line1, word1, line2, word2] = sets[current];
+    get('s-count').textContent = `ชุดที่ \${current + 1} จาก \${sets.length}`;
+    get('s-progress').value = current + 1;
+    solution.innerHTML =
+      `\${line1}<strong>\${word1}</strong><br>` +
+      `\${line2}<strong>\${word2}</strong><br>` +
+      `<small>คู่คำคล้องจองคือ \${word1} – \${word2}</small>`;
+    get('s-teacher-text').innerHTML =
+      `\${line1}\${word1}<br>\${line2}\${word2}`;
+
+    solution.hidden = true;
+    teacher.open = false;
+    status.textContent = '';
+    get('s-show').textContent = 'เปิดเฉลย';
+    get('s-show').setAttribute('aria-expanded', 'false');
+    get('s-back').disabled = current === 0;
+    next.textContent = current === sets.length - 1
+      ? 'ไปต่อขั้น M →'
+      : 'ชุดถัดไป →';
+  }
+
+  get('s-show').onclick = () => {
+    solution.hidden = !solution.hidden;
+    get('s-show').textContent = solution.hidden ? 'เปิดเฉลย' : 'ซ่อนเฉลย';
+    get('s-show').setAttribute('aria-expanded', String(!solution.hidden));
+  };
+
+  get('s-listen').onclick = () => {
+    stopAudio();
+    const voice = speech?.getVoices().find(item => /^th(?:[-_]|$)/i.test(item.lang));
+    const fallback = () => {
+      status.textContent = 'เล่นเสียงไทยไม่ได้ ให้คุณครูกด “บทอ่านสำหรับครู”';
+    };
+
+    if (!voice) {
+      fallback();
+      return;
+    }
+
+    status.textContent = '';
+    const [line1, word1, line2, word2] = sets[current];
+    const clip = playback;
+
+    function readLine(text, after) {
+      const line = new SpeechSynthesisUtterance(text);
+      line.voice = voice;
+      line.lang = 'th-TH';
+      line.rate = 0.85;
+      line.onend = after;
+      line.onerror = () => {
+        if (clip === playback) fallback();
+      };
+      speech.speak(line);
+    }
+
+    readLine(line1 + word1, () => {
+      setTimeout(() => {
+        if (clip === playback) readLine(line2 + word2);
+      }, 350);
+    });
+  };
+
+  get('s-back').onclick = () => {
+    stopAudio();
+    current -= 1;
+    render();
+    get('s-heading').focus();
+  };
+
+  next.onclick = () => {
+    stopAudio();
+    if (current === sets.length - 1) {
+      step.hidden = true;
+      game.hidden = false;
+      get('prompt').focus();
+      return;
+    }
+
+    current += 1;
+    render();
+    get('s-heading').focus();
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>
