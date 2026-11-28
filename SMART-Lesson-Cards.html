@@ -1,0 +1,35 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ห้องเรียนคำคล้องจอง | ภาษาไทย ป.3</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fbf8ef;color:#243d37;font:17px/1.65 Prompt,"Noto Sans Thai",Tahoma,sans-serif}main{max-width:1120px;margin:auto;padding:32px clamp(16px,4vw,50px) 60px}header{border-bottom:2px solid #304e42;padding-bottom:14px;display:flex;justify-content:space-between;align-items:center;font-weight:bold}button,a{font:inherit}button{cursor:pointer;background:white;border:1px solid #acb8aa;border-radius:9px;padding:5px 14px;color:inherit}h1{font-size:clamp(32px,5vw,56px);line-height:1.25;margin:30px 0 20px;letter-spacing:-.035em}#view>h1:first-child,h2{font-size:22px}h2{margin:0;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}a{color:inherit}.card{display:flex;flex-direction:column;min-height:190px;background:var(--bg);padding:22px;border:1px solid #304e4240;border-radius:18px;text-decoration:none;transition:transform .18s,box-shadow .18s}.card:hover{transform:translateY(-3px);box-shadow:0 5px 0 #304e421c}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.icon{font-size:28px}.go{font-size:14px;margin-top:auto;padding-top:16px;font-weight:bold}.test{min-height:0;margin:17px 0;display:flex;align-items:center;gap:12px;flex-direction:row;background:#214f45;color:white}.test .go{margin:0 0 0 auto;padding:0}.back{display:inline-block;margin:20px 0 0}.stage,fieldset{display:flex;align-items:center;gap:16px;border:1px solid #d2d8cb;border-radius:14px;background:#fff;padding:15px 20px;margin:10px 0}.letter{display:grid;place-items:center;font:bold 25px Georgia;width:48px;height:48px;flex:none;border-radius:15px;background:var(--bg)}small{display:block;color:#4f6359}.stage strong{font-size:20px}fieldset{display:block}fieldset label{display:inline-block;margin:4px 20px 4px 0}legend{font-weight:bold}output{display:block;margin-top:12px;font-weight:bold}a:focus-visible,button:focus-visible{outline:3px solid #995120;outline-offset:3px}@media print{header button,.back,.go{display:none}.card,.stage,fieldset{break-inside:avoid}.grid{grid-template-columns:1fr 1fr}.card{min-height:0}.test{color:#243d37}main{padding:0}*{print-color-adjust:exact}}
+.grid .card h2, .grid .top small { font-size: 14px; }
+.grid .card{min-height:0;padding:11px}
+.grid .top{margin-bottom:6px}
+.grid .go{padding-top:8px}
+
+.card.test{padding-block:6px}
+</style><main><div id="view"></div></main><script>
+const lessons=[
+['ฟังเสียงสนุก ค้นหาคำคล้องจอง','ฟังเพลงเพลิน ชวนค้นเสียง','เสียงไหนใช่ คำไหนคล้อง','นักสืบเสียงสัมผัส พิชิตคำคล้องจอง','จับคู่คำ สร้างสรรค์เสียง','เวทีเสียงใส ใคร ๆ ก็คล้องจอง'],
+['หูไว ใจคิด พิชิตเสียงคล้องจอง','หูไว ทายเสียง','ฟังแล้วคิด เสียงไหนนะที่เหมือนกัน','ภารกิจหูทอง ฟังให้ไว เลือกให้ตรง','ฟัง จัดคำ แต่งประโยคให้คล้องจอง','เวทีเสียงใส เล่าให้เพื่อนฟัง'],
+['จับคู่คำมหาสนุก ปลุกพลังเสียงสัมผัส','ภาพปริศนา คู่ไหนใช่','นักสืบคำลวง','จับคู่มหาสนุก ลากให้ตรงคำ','ต้นไม้คำคล้องจองมหัศจรรย์','นิทรรศการต้นไม้คำคล้องจอง'],
+['รถไฟคำคล้องจอง ต่อคำสร้างสรรค์','เสียงปริศนา ต่อคำอะไรดี','ต่ออย่างไร ให้เสียงไม่หลุด','เกมรถไฟคำคล้องจอง ต่อให้ยาวไปถึงดาว','สร้างขบวนคำมหัศจรรย์','รถไฟคำคล้องจองของเรา'],
+['ไขคดีคำปริศนา ตามล่าหาคำสัมผัส','ข้อความลับจากนักสืบ','แกะรอยเสียงสัมผัส','เกมนักสืบตาไว ตามล่าคำสัมผัส','แฟ้มสืบสวนคำสัมผัส','เปิดแฟ้มคดี เผยความลับคำสัมผัส'],
+['ภารกิจนักสืบ จับสัมผัสให้ไพเราะ','ข้อความลับ คำไหนหายไป','เสียงก็ใช่ ความหมายก็ต้องดี','เกมไขรหัสคำหาย เติมให้ตรงความหมาย','นักออกแบบถ้อยคำ เติมให้ไพเราะ','เวทีถ้อยคำไพเราะ'],
+['ภารกิจถอดรหัส เรียงคำมหัศจรรย์','สัญญาณลับ คำสลับที่','สองรหัส หนึ่งความหมาย?','เกมถอดรหัส เรียงคำมหาสนุก','ห้องทดลองถ้อยคำ สร้างข้อความมหัศจรรย์','เปิดรหัสถ้อยคำ เผยความหมายสร้างสรรค์'],
+['ปฏิบัติการไขรหัสคำคล้องจอง','สัญญาณฉุกเฉิน ภารกิจนักสืบ','ประชุมนักสืบ วิเคราะห์เบาะแส','ปฏิบัติการไขรหัสคำคล้องจอง (SMART Detective Mission)','กู้คืนแฟ้มลับ สร้างข้อความมหัศจรรย์','เปิดแฟ้มภารกิจ ประกาศชัยชนะนักสืบ'],
+['วงล้อคำปริศนา จุดประกายความคิด','วงล้อคำปริศนา เปิดประตูจินตนาการ','นักสำรวจคำ เชื่อมโยงความคิด','ระเบิดพลังความคิด คลังคำไม่สิ้นสุด','ห้องทดลองคัดคำ สร้างผังความคิดมหัศจรรย์','นิทรรศการห้องทดลองความคิดสร้างสรรค์']];
+const stages=['ค้นพบเสียงสัมผัส','เชื่อมโยงคำและความหมาย','คิดสร้างสรรค์ทางภาษา','แต่งและปรับปรุงผลงาน','ถ่ายทอด ประยุกต์ใช้ และสะท้อนผล'];
+const colors=['#e2efdc','#fbe8bd','#dfeafa','#f5e0de','#eae1f4'],icons=['🎵','🎧','🧩','🚂','🔎','🕵️','🔐','🗝️','🎡'];
+const quizzes={pre:[['คำใดคล้องจองกับ “ดาว”','ขาว','ดิน','เดือน',0],['คำคู่ใดคล้องจองกัน','ปลา–ปู','ลม–ชม','ใบ–บัว',1],['เติมคำให้คล้องจองกับ “ทราย” และได้ใจความ “เรือแล่นผ่านหาดทราย คุณตาถือไม้___”','เท้า','กวาด','พาย',2]],post:[['คำใดคล้องจองกับ “ฝัน”','ฝน','จันทร์','ฟ้า',1],['คำคู่ใดคล้องจองกัน','นก–หก','เขา–เขียว','น้ำ–นิ่ม',0],['เติมคำให้คล้องจอง “น้องเห็นดาว ส่องแสงวับ___”','วูบ','แวว','วาว',2]]};
+const view=document.querySelector('#view'),back='<a class="back" href="#home">← กลับหน้าการ์ด</a>';
+function testTitle(id){return id==='pre'?'ทดสอบก่อนเรียน':'ทดสอบหลังเรียน'}
+function testCard(id){return '<a class="card test" href="#'+id+'"><h2>'+testTitle(id)+'</h2><span class="go">เริ่มทำ →</span></a>'}
+function render(){
+ const id=location.hash.slice(1),match=/^lesson-(10|[2-9])$/.exec(id);
+ if(match){const n=Number(match[1]),[title,...activities]=lessons[n-2];view.innerHTML=back+'<p>แผนการจัดการเรียนรู้ที่ '+n+'</p><h1>'+title+'</h1>'+activities.map((a,i)=>'<div class="stage"><span class="letter" style="--bg:'+colors[i]+'">'+'SMART'[i]+'</span><div><small>'+stages[i]+'</small><strong>'+a+'</strong></div></div>').join('')}
+ else if(id==='pre'||id==='post'){const qs=quizzes[id];view.innerHTML=back+'<h1>'+testTitle(id)+'</h1><p>แบบทดสอบตัวอย่าง · เลือกคำตอบที่ถูกต้องข้อละหนึ่งคำตอบ</p><form>'+qs.map((q,i)=>'<fieldset><legend>'+(i+1)+'. '+q[0]+'</legend>'+q.slice(1,4).map((a,j)=>'<label><input required type="radio" name="q'+i+'" value="'+j+'"> '+a+'</label>').join('')+'</fieldset>').join('')+'<button>ตรวจคำตอบ</button><output aria-live="polite"></output></form>';const form=view.querySelector('form');form.onsubmit=e=>{e.preventDefault();const data=new FormData(form);form.querySelector('output').textContent='คะแนน '+qs.filter((q,i)=>Number(data.get('q'+i))===q[4]).length+' / '+qs.length};form.oninput=()=>form.querySelector('output').textContent=''}
+ else{view.innerHTML='<h1>ห้องเรียนคำคล้องจอง</h1>'+testCard('pre')+'<div class="grid">'+lessons.map(([title],i)=>'<a class="card" style="--bg:'+colors[i%5]+'" href="./index-Plan'+(i+2)+'.html" target="_top"><div class="top"><small>แผนการเรียนรู้ที่ '+(i+2)+'</small><span aria-hidden="true" class="icon">'+icons[i]+'</span></div><h2>'+title+'</h2><span class="go">เข้าบทเรียน →</span></a>').join('')+'</div>'+testCard('post')}
+ window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',render);render()
+</script></html>
