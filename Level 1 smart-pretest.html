@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="th">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>มหัศจรรย์คำคล้องจอง | แบบทดสอบก่อนเรียน</title>
+  <style>
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: #f5f0e6;
+      color: #20332a;
+      font: 17px/1.65 system-ui, Tahoma, sans-serif
+    }
+
+    main {
+      max-width: 850px;
+      margin: auto;
+      padding: 28px 18px 55px
+    }
+
+    header {
+      background: #164638;
+      color: white;
+      padding: clamp(22px, 5vw, 44px);
+      border-radius: 26px
+    }
+
+    header p {
+      margin: 0;
+      color: #f7dc90
+    }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 43px);
+      line-height: 1.22;
+      margin: 8px 0
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 20px 0
+    }
+
+    nav span {
+      padding: 5px 12px;
+      border: 1px solid #c9d4c7;
+      border-radius: 20px;
+      font-size: 14px
+    }
+
+    nav [aria-current] {
+      background: #164638;
+      color: white
+    }
+
+    section {
+      background: #fffdf7;
+      border: 1px solid #e1d9c6;
+      border-radius: 24px;
+      padding: clamp(18px, 4vw, 36px)
+    }
+
+    h2 {
+      margin: 0 0 10px
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit
+    }
+
+    button,
+    a.download {
+      display: inline-block;
+      background: #17604a;
+      color: white;
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 18px;
+      cursor: pointer;
+      text-decoration: none
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: default
+    }
+
+    .secondary {
+      background: #e9eee6;
+      color: #183c30
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid #aa5a00;
+      outline-offset: 3px
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px
+    }
+
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      max-width: 400px
+    }
+
+    .pair button {
+      display: block;
+      width: 100%;
+      background: #f1eddd;
+      color: #20332a;
+      margin: 8px 0;
+      font-size: 29px
+    }
+
+    .pair button[aria-pressed=true] {
+      background: #ffe29a;
+      outline: 2px solid #765000
+    }
+
+    .pair button:disabled {
+      background: #d7ebd9
+    }
+
+    .option {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 12px;
+      margin: 8px 0;
+      border: 1px solid #d5dece;
+      border-radius: 12px;
+      cursor: pointer
+    }
+
+    .option:has(input:checked) {
+      background: #e3f1e8;
+      border-color: #17604a
+    }
+
+    input[type=text],
+    textarea {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #a5b9ab;
+      border-radius: 12px;
+      background: white;
+      margin-top: 5px
+    }
+
+    textarea {
+      min-height: 145px;
+      resize: vertical
+    }
+
+    fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0
+    }
+
+    legend {
+      font-size: 1.18rem;
+      font-weight: bold
+    }
+
+    progress {
+      width: 100%;
+      accent-color: #17604a
+    }
+
+    #message {
+      min-height: 1.65em;
+      color: #7b4100;
+      margin-bottom: 0
+    }
+
+    .slogan {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: #edf2e8;
+      border-radius: 12px;
+      padding: 12px
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header>
+      <p>ภาษาไทย ป.3 · แผนการจัดการเรียนรู้ที่ 1</p>
+      <h1>มหัศจรรย์คำคล้องจอง<br>สร้างสรรค์คำขวัญ</h1>
+      <p>แบบทดสอบก่อนเรียน</p>
+    </header>
+    <nav aria-label="ขั้นตอน">
+      <span>ทดลองเล่น</span><span>ทำแบบทดสอบ</span><span>แต่งคำขวัญ</span><span>ตรวจและส่งงาน</span></nav>
+    <section id="panel" aria-labelledby="heading"></section>
+    <p id="message" role="status"></p>
+  </main>
+  <script>
+    const questions = [
+      { prompt: 'คำใดคล้องจองกับ “ดาว”', options: ['ดิน', 'ขาว', 'แดง', 'ดำ'] },
+      { prompt: 'คำคู่ใดมีเสียงคล้องจองกัน', options: ['บ้าน – ดอก', 'โต๊ะ – เก้าอี้', 'ปลา – นา', 'ฝน – ฟ้า'] },
+      { prompt: 'คำใดคล้องจองกับ “ฝัน”', options: ['วัน', 'ฟ้า', 'ฟืน', 'ฝน'] },
+      { prompt: 'เติมคำให้คล้องจองในข้อความ “ตั้งใจ ก้าวให้ ___”', options: ['ทัน', 'ถึง', 'ตรง', 'ไกล'] },
+      { prompt: 'คำขวัญมักใช้เพื่ออะไร', options: ['บอกขั้นตอนอย่างละเอียด', 'สื่อข้อคิดหรือชวนให้ทำสิ่งใดสิ่งหนึ่ง', 'เล่าเรื่องยาวหลายตอน', 'จดชื่อสิ่งของทั้งหมด'] },
+      { prompt: 'ข้อใดเป็นคำขวัญที่เหมาะกับหัวข้อ “ประหยัดน้ำ”', options: ['น้ำอยู่ในขวด', 'วันนี้ฝนตกหนัก', 'ใช้น้ำรู้ค่า รักษาทรัพยากร', 'ฉันถือแก้วน้ำสีฟ้า'] },
+      { prompt: 'คำใดคล้องจองกับ “ลม”', options: ['ลิง', 'นก', 'ชม', 'ลืม'] },
+      { prompt: 'คำคู่ใดมีเสียงตัวสะกดเหมือนกัน แต่เสียงสระต่างกัน', options: ['ดาว – ขาว', 'กิน – จาน', 'ปลา – นา', 'ฝัน – วัน'] },
+      { prompt: 'เติมคำในข้อความ “เด็กดี มีน้ำใจ ช่วยกันเก็บของใช้ ให้ห้องเรียนสด___”', options: ['ชื่น', 'สวย', 'ใหม่', 'ใส'] },
+      { prompt: 'ข้อใดเป็นคำขวัญที่เหมาะกับหัวข้อ “ความปลอดภัยบนถนน”', options: ['ข้ามทางม้าลาย ปลอดภัยทุกวัน', 'ถนนหน้าโรงเรียนมีสองเลน', 'วันนี้ฉันเดินมาโรงเรียน', 'ขยันอ่านเขียน พากเพียรเรียนรู้'] }
+    ];
+
+    const topic = 'การรักษาความสะอาดในโรงเรียน';
+    const storageKey = 'smart-thai-pretest-v1';
+    const panel = document.querySelector('#panel');
+    const message = document.querySelector('#message');
+    let step = 0;
+    let questionIndex = 0;
+    let answers = Array(questions.length).fill(null);
+    let slogan = '';
+    let studentCode = '';
+    let selected = null;
+    const pairs = new Set();
+    let submission;
+
+    function show(nextStep, html) {
+      step = nextStep;
+      document.querySelectorAll('nav span').forEach((item, index) => {
+        if (index === step) item.setAttribute('aria-current', 'step');
+        else item.removeAttribute('aria-current');
+      });
+      panel.innerHTML = html;
+      message.textContent = '';
+      const heading = document.querySelector('#heading');
+      heading.tabIndex = -1;
+      heading.focus();
+    }
+
+    function practice() {
+      show(0, '<h2 id="heading">ทดลองจับคู่ภาพ</h2><p>แตะภาพด้านซ้าย แล้วแตะภาพเหมือนกันด้านขวาให้ครบ 2 คู่</p><div class="pair"><div id="left"></div><div id="right"></div></div><div class="row"><button id="start" disabled>เริ่มแบบทดสอบ</button></div>');
+      const symbols = { star: ['⭐', 'ดาว'], heart: ['❤️', 'หัวใจ'] };
+      for (const [column, order] of [['left', ['star', 'heart']], ['right', ['heart', 'star']]]) {
+        for (const key of order) {
+          const button = document.createElement('button');
+          const [symbol, label] = symbols[key];
+          button.textContent = symbol;
+          button.setAttribute('aria-label', label + (column === 'left' ? ' ด้านซ้าย' : ' ด้านขวา'));
+          button.setAttribute('aria-pressed', 'false');
+          button.dataset.key = key;
+          button.onclick = () => {
+            if (column === 'left') {
+              selected = key;
+              document.querySelectorAll('#left button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+              message.textContent = 'เลือกภาพคู่กันทางด้านขวา';
+              return;
+            }
+            if (!selected || selected !== key) {
+              message.textContent = selected ? 'ลองเลือกภาพด้านขวาอีกครั้ง' : 'เลือกภาพด้านซ้ายก่อน';
+              return;
+            }
+            pairs.add(key);
+            selected = null;
+            panel.querySelectorAll('[data-key="' + key + '"]').forEach(item => {
+              item.disabled = true;
+              item.setAttribute('aria-pressed', 'false');
+            });
+            document.querySelector('#start').disabled = pairs.size < 2;
+            message.textContent = pairs.size === 2 ? 'จับคู่ครบแล้ว เริ่มแบบทดสอบได้เลย' : 'จับคู่สำเร็จ ลองจับคู่อีกภาพ';
+            (document.querySelector('#left button:not(:disabled)') || document.querySelector('#start')).focus();
+          };
+          document.querySelector('#' + column).append(button);
+        }
+      }
+      document.querySelector('#start').onclick = quiz;
+    }
+
+    function quiz() {
+      const question = questions[questionIndex];
+      show(1, '<h2 id="heading">แบบทดสอบก่อนเรียน</h2><p>ข้อ ' + (questionIndex + 1) + ' จาก ' + questions.length + '</p><progress aria-label="ลำดับข้อ" max="' + questions.length + '" value="' + (questionIndex + 1) + '"></progress><form><fieldset><legend>' + question.prompt + '</legend>' +
+        question.options.map((option, i) => '<label class="option"><input type="radio" name="choice" value="' + i + '"' + (answers[questionIndex] === i ? ' checked' : '') + '> ' + option + '</label>').join('') +
+        '</fieldset><div class="row">' + (questionIndex ? '<button type="button" class="secondary" id="back">ข้อก่อนหน้า</button>' : '') +
+        '<button type="submit">' + (questionIndex === questions.length - 1 ? 'ไปแต่งคำขวัญ' : 'ข้อต่อไป') + '</button></div></form>');
+      const form = panel.querySelector('form');
+      form.onchange = () => { answers[questionIndex] = Number(form.elements.choice.value); };
+      form.onsubmit = event => {
+        event.preventDefault();
+        if (answers[questionIndex] === null) {
+          message.textContent = 'เลือกคำตอบก่อนกดไปต่อ';
+          form.querySelector('input').focus();
+          return;
+        }
+        if (questionIndex === questions.length - 1) compose();
+        else { questionIndex++; quiz(); }
+      };
+      const back = document.querySelector('#back');
+      if (back) back.onclick = () => { questionIndex--; quiz(); };
+    }
+
+    function compose() {
+      show(2, '<h2 id="heading">ภารกิจแต่งคำขวัญ</h2><p>หัวข้อ <strong>' + topic + '</strong></p><form><label>รหัสนักเรียนที่ครูกำหนด <input type="text" name="code" maxlength="40" required></label><p><label>คำขวัญของฉัน<textarea name="slogan" maxlength="300" required></textarea></label></p><div class="row"><button type="button" class="secondary" id="editQuiz">กลับไปดูข้อสอบ</button><button type="submit">ตรวจทานก่อนส่ง</button></div></form>');
+      const form = panel.querySelector('form');
+      form.elements.code.value = studentCode;
+      form.elements.slogan.value = slogan;
+      form.oninput = () => {
+        studentCode = form.elements.code.value.trim();
+        slogan = form.elements.slogan.value.trim();
+      };
+      document.querySelector('#editQuiz').onclick = () => { questionIndex = 0; quiz(); };
+      form.onsubmit = event => {
+        event.preventDefault();
+        if (!studentCode || !slogan) {
+          message.textContent = 'กรอกรหัสนักเรียนและคำขวัญให้ครบ';
+          return;
+        }
+        review();
+      };
+    }
+
+    function review() {
+      show(3, '<h2 id="heading">ตรวจทานก่อนส่ง</h2><p id="student"></p><ol id="reviewAnswers"></ol><strong>คำขวัญของฉัน</strong><p class="slogan" id="reviewSlogan"></p><div class="row"><button class="secondary" id="editAnswers">แก้คำตอบ</button><button class="secondary" id="editSlogan">แก้คำขวัญ</button><button id="submitWork">ยืนยันส่งงาน</button></div>');
+      document.querySelector('#student').textContent = 'รหัสนักเรียน ' + studentCode;
+      document.querySelector('#reviewSlogan').textContent = slogan;
+      questions.forEach((question, i) => {
+        const item = document.createElement('li');
+        item.textContent = question.prompt + ' — ' + question.options[answers[i]];
+        document.querySelector('#reviewAnswers').append(item);
+      });
+      document.querySelector('#editAnswers').onclick = () => { questionIndex = 0; quiz(); };
+      document.querySelector('#editSlogan').onclick = compose;
+      document.querySelector('#submitWork').onclick = submit;
+    }
+
+    function submit() {
+      submission = {
+        studentCode, topic, slogan, submittedAt: new Date().toISOString(),
+        answers: questions.map((question, i) => ({
+          question: question.prompt, answer: question.options[answers[i]]
+        }))
+      };
+      let saved = false;
+      try {
+        const records = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        records.push(submission);
+        localStorage.setItem(storageKey, JSON.stringify(records));
+        saved = true;
+      } catch {
+        // The download remains available if the browser blocks local storage.
+      }
+      show(3, '<h2 id="heading">' + (saved ? 'ส่งแบบทดสอบและคำขวัญเรียบร้อยแล้ว' : 'ดาวน์โหลดงานเพื่อเก็บคำตอบ') + '</h2><p>' + (saved ? 'บันทึกในเบราว์เซอร์เครื่องนี้แล้ว ดาวน์โหลดไฟล์เพื่อนำส่งครู' : 'เบราว์เซอร์เครื่องนี้บันทึกงานไม่ได้ กรุณาดาวน์โหลดไฟล์ก่อนปิดหน้า') + '</p><div class="row"><button id="download">ดาวน์โหลดงานส่งครู</button><button class="secondary" id="restart">เริ่มสำหรับนักเรียนคนถัดไป</button></div>');
+      document.querySelector('#download').onclick = () => {
+        const work = [
+          'แบบทดสอบก่อนเรียน — มหัศจรรย์คำคล้องจอง สร้างสรรค์คำขวัญ',
+          'รหัสนักเรียน ' + submission.studentCode,
+          'เวลาบันทึก ' + new Date(submission.submittedAt).toLocaleString('th-TH'),
+          '',
+          ...submission.answers.map((item, i) => (i + 1) + '. ' + item.question + '\n   คำตอบ: ' + item.answer),
+          '', 'หัวข้อคำขวัญ: ' + submission.topic, submission.slogan
+        ].join('\n');
+        const url = URL.createObjectURL(new Blob(['\ufeff', work], { type: 'text/plain;charset=utf-8' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'smart-pretest-' + submission.studentCode.replace(/[^\p{L}\p{N}_-]/gu, '_') + '.txt';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+      document.querySelector('#restart').onclick = () => {
+        if (!saved && !confirm('ดาวน์โหลดงานของนักเรียนคนนี้แล้วหรือยัง? กดตกลงเพื่อเริ่มรอบใหม่')) return;
+        questionIndex = 0;
+        answers.fill(null);
+        slogan = '';
+        studentCode = '';
+        selected = null;
+        submission = null;
+        pairs.clear();
+        practice();
+      };
+    }
+    practice();
+  </script>
+</body>
+
+</html>
