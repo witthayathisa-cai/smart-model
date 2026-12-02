@@ -37,6 +37,13 @@
   button:disabled { opacity: .55; cursor: default; }
   .actions, .leaves { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
   .tree { padding: 15px; background: #eef6e6; text-align: center; border-radius: 14px; }
+  #friend-tree:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 16px; }
+  .friend-plant { min-width: 0; text-align: center; }
+  .friend-plant .leaves { margin: 0 0 8px; }
+  .friend-hint { margin: 0; text-align: right; color: #20543c; font-weight: bold; }
+  @media (max-width: 540px) {
+    #friend-tree:not([hidden]) { grid-template-columns: 1fr; }
+  }
   .leaves { justify-content: center; }
   .leaf {
     display: inline-block; padding: 7px 14px; border-radius: 24px 5px 24px 5px;
@@ -230,15 +237,12 @@ main [role="status"] { color:#ffecba; }
 
   <section id="setup">
     <h2 tabindex="-1">จัดต้นไม้ขึ้นนิทรรศการ</h2>
-    <label>เปิดไฟล์ผลงานจากขั้น R
-      <input id="file" type="file" accept=".txt,text/plain">
-    </label>
-    <button id="example" type="button">ลองด้วยตัวอย่าง</button>
-    <p id="file-note" role="status"></p>
     <form id="setup-form">
-      <label>วางผลงานฉบับปรับแล้ว 2 บรรทัด หรือวางข้อความทั้งหมดจากไฟล์ขั้น R
-        <textarea id="work" rows="3" required maxlength="1000"></textarea>
+      <label>พิมพ์ผลงานของกลุ่ม 2 บรรทัด
+        <textarea id="work" rows="3" placeholder="พิมพ์บรรทัดแรก แล้วกด Enter เพื่อขึ้นบรรทัดที่ 2" required maxlength="1000"></textarea>
       </label>
+    <button id="example" type="button">ลองด้วยตัวอย่าง</button>
+    <p id="example-note" role="status"></p>
       <label>คำบนลำต้น · คำท้ายบรรทัดที่ 1
         <input id="root" maxlength="40" placeholder="เช่น ดาว">
       </label>
@@ -294,8 +298,11 @@ main [role="status"] { color:#ffecba; }
     </form>
     <p id="collect-error" role="status"></p>
     <div id="friend-tree" class="tree" hidden>
-      <div id="friend-buttons" class="leaves"></div>
-      <strong id="friend-trunk" class="trunk"></strong>
+      <div class="friend-plant">
+        <div id="friend-buttons" class="leaves"></div>
+        <strong id="friend-trunk" class="trunk"></strong>
+      </div>
+      <p class="friend-hint">แตะใบไม้ 1 ใบ แล้วกด “นำใบไม้ไปแต่งเรื่อง”</p>
     </div>
     <div class="actions">
       <button data-back="explain">← ดูต้นไม้ของฉัน</button>
@@ -306,6 +313,12 @@ main [role="status"] { color:#ffecba; }
   <section id="compose">
     <h2 tabindex="-1">แต่งเรื่องใหม่จากใบไม้</h2>
     <p id="picked" class="card"></p>
+    <details>
+      <summary>ดูตัวอย่าง “ว่าวสีแดง”</summary>
+      <p>ต้นแสง · เลือกใบไม้ “แรง” · คำใหม่ “แดง”</p>
+      <p>วันนี้ลมพัดแรง<br>ฉันกับพ่อออกไปเล่นว่าวสีแดง</p>
+      <p>ถ้ามี “แดง” บนต้นแล้ว ลองใช้ “แพง” แล้วเขียนว่า “ว่าวของฉันราคาไม่แพง”</p>
+    </details>
     <form id="story-form">
       <label>คำใหม่ที่คล้องจองกับคำบนใบไม้
         <input id="new-word" required maxlength="40">
@@ -369,7 +382,6 @@ let work;
 let friend;
 let picked = '';
 let story;
-let importRequest = 0;
 
 function show(stage, focus = true) {
   const step = stages.indexOf(stage) + 1;
@@ -424,39 +436,14 @@ function fillWork(data) {
   get('setup-error').textContent = '';
 }
 
-get('file').onchange = async () => {
-  const request = ++importRequest;
-  const file = get('file').files[0];
-  if (!file) return;
-
-  try {
-    const data = parseWork(await file.text());
-    if (request !== importRequest) return;
-    if (data.lines.length !== 2) {
-      get('file-note').textContent = 'ไฟล์ควรมีข้อความ 2 บรรทัด ลองวางข้อความเองได้';
-      return;
-    }
-    fillWork(data);
-    get('file-note').textContent = data.pair.length === 2
-      ? 'เปิดไฟล์แล้ว เติมคำบนใบไม้อื่นอย่างน้อย 1 คำ'
-      : 'เปิดไฟล์แล้ว เติมคู่คำท้ายบรรทัดและคำบนใบไม้';
-  } catch {
-    if (request === importRequest) {
-      get('file-note').textContent = 'อ่านไฟล์ไม่ได้ ลองคัดลอกข้อความมาวาง';
-    }
-  }
-};
-
 get('example').onclick = () => {
-  importRequest++;
-  get('file').value = '';
   fillWork(parseWork('คู่คำ ดาว – หนาว\n\nคืนนี้ฉันมองเห็นดวงดาว\nลมพัดผ่าน ฉันกอดเสื้อกันหนาว'));
   get('extra').value = 'ข้าว ขาว';
   get('change').value = 'ฉันเปลี่ยนจากบอกว่ารู้สึกหนาว เป็นกอดเสื้อกันหนาว เพื่อให้เพื่อนเห็นภาพชัดขึ้น';
   get('friend-root').value = 'แสง';
   get('friend-leaves').value = 'แดง แรง แปลง';
   clearFriend();
-  get('file-note').textContent = 'ใส่ตัวอย่างต้นไม้ของฉันและของเพื่อนแล้ว';
+  get('example-note').textContent = 'ใส่ตัวอย่างต้นไม้ของฉันและของเพื่อนแล้ว';
 };
 
 get('setup-form').onsubmit = event => {
@@ -469,7 +456,6 @@ get('setup-form').onsubmit = event => {
       'ใส่ผลงาน 2 บรรทัด ระบุคำท้ายให้ตรง และเพิ่มใบไม้ที่ต่างจากคู่เดิมอย่างน้อย 1 คำ';
     return;
   }
-  importRequest++;
   work = { lines: data.lines, pair, leaves: [pair[1], ...extra] };
   get('setup-error').textContent = '';
   verse('read-work', work.lines);
@@ -545,9 +531,15 @@ get('story-form').onsubmit = event => {
   event.preventDefault();
   const pair = [picked, value('new-word')];
   const lines = [value('line1'), value('line2')];
-  if (!hasEndings(lines, pair) || [friend.root, ...friend.leaves].includes(pair[1])) {
-    get('story-error').textContent =
-      'คิดคำที่ยังไม่มีบนต้นของเพื่อน แล้วแต่งให้บรรทัดแรกลงท้ายด้วยใบไม้ที่เลือก และบรรทัดที่สองลงท้ายด้วยคำใหม่';
+  if ([friend.root, ...friend.leaves].includes(pair[1])) {
+    get('story-error').textContent = 'คำว่า “' + pair[1] + '” อยู่บนต้นของเพื่อนแล้ว ลองคิดคำใหม่ แล้วใช้คำนั้นลงท้ายบรรทัดที่ 2';
+    get('new-word').focus();
+    return;
+  }
+  if (!hasEndings(lines, pair)) {
+    const i = lines[0].replace(/[\s.!?…]+$/u, '').endsWith(picked) && lines[0].replace(/[\s.!?…]+$/u, '') !== picked ? 1 : 0;
+    get('story-error').textContent = 'แต่งประโยคในบรรทัดที่ ' + (i + 1) + ' ให้ลงท้ายด้วยคำว่า “' + pair[i] + '”';
+    get('line' + (i + 1)).focus();
     return;
   }
   story = { lines, pair };
@@ -587,9 +579,7 @@ document.querySelectorAll('[data-back]').forEach(button => {
 
 get('restart').onclick = () => {
   if (!confirm('เริ่มรอบใหม่และล้างผลงานรอบนี้หรือไม่?')) return;
-  importRequest++;
   document.querySelectorAll('form').forEach(form => form.reset());
-  get('file').value = '';
   document.querySelectorAll('[role="status"]').forEach(note => { note.textContent = ''; });
   clearFriend();
   get('summary').hidden = true;
